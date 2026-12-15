@@ -27,8 +27,10 @@ Este mod adiciona as implementações faltantes via Mixin, sem alterar o EMI em 
 ```
 src/main/java/com/toothifruti/emicorrections/
 ├── EmiCorrections.java              # Entrada @Mod (Forge)
-├── EmiCorrectionsMixinPlugin.java   # Aplica mixins só se a classe-alvo do EMI existir
+├── EmiCorrectionsMixinPlugin.java   # Aplica mixins só se a classe-alvo existir e a opção estiver ligada
+├── config/ModConfig.java            # Leitura/escrita de config/emicorrections/emicorrections.txt
 ├── mixin/jemi/                      # Mixins nas classes JEMI
+├── mixin/accelerator/               # Mixin no emi_accelerator (bake na client thread)
 └── util/Placement.java              # Cálculo de alinhamento (igual ao JEI)
 
 src/main/resources/
@@ -38,7 +40,7 @@ src/main/resources/
 └── pack.mcmeta
 
 icon.png                             # Mesmo ícone (GitHub / README)
-libs/                                # Jars EMI/JEI só para compilar (não versionados)
+libs/                                # Jars EMI/JEI/accelerator só para compilar (não versionados)
 ```
 
 ## Métodos adicionados (Mixin)
@@ -50,33 +52,48 @@ libs/                                # Jars EMI/JEI só para compilar (não vers
 | `JemiTextWidget` | `setPosition` (2 e 6 args) → `ITextWidget`, `setTooltip(...)` (no-op) |
 | `JemiScrollGridWidget` | `setPosition(6 args)`, `setScrollbarVisibility` (no-op), `setSlots` |
 | `JemiScrollBoxWidget` | `setScrollbarVisibility` (no-op) |
+| `JemiUtil` | `getStack(...)` — retorna `EmiStack.EMPTY` se tipo/ingrediente for null (evita NPE do TConstruct etc.) |
+| `EmiSearchDeferrer` (emi_accelerator) | bake do search na client thread (evita C2ME `ThreadLocalRandom` off-thread) |
 
 Alinhamento: `x = availableX + alignment.getXPos(availableWidth, width)` (mesma conta do JEI).
 
-Todos usam `@Unique`: se uma versão futura do EMI implementar o método, o Mixin descarta a
-nossa versão. O plugin pula tudo se o EMI não estiver instalado.
+Os métodos de API usam `@Unique`: se uma versão futura do EMI implementar o método, o Mixin
+descarta a nossa versão. O plugin pula mixins cujo alvo não existe (EMI / accelerator ausentes)
+ou cuja opção está `false` na config.
 
-### Ainda não coberto (não afetava o Chipped)
+## Configuração
 
-`JemiTooltipBuilder`, `JemiRecipeLayoutBuilder.createFocusLink`, vários
-`JemiRecipeExtrasBuilder.add*`, `JemiRecipeSlot(Drawable).getTagKey` / ingredientes.
+Arquivo (criado na 1ª execução): `config/emicorrections/emicorrections.txt`
+
+| Chave | Default | Efeito |
+|---|---|---|
+| `jemi.api` | `true` | Mixins de API JEI 15.x no JEMI |
+| `jemi.null_guard` | `true` | Null-guard em `JemiUtil.getStack` |
+| `accelerator.client_thread_bake` | `true` | Bake do emi_accelerator na client thread |
+
+Reinicie o jogo após alterar. Valores aceitos: `true` / `false` (também `1`/`0`, `yes`/`no`).
+
+### Ainda não coberto
+
+`JemiTooltipBuilder`, vários `JemiRecipeExtrasBuilder.add*`,
+`JemiRecipeSlot(Drawable).getTagKey` / ingredientes.
 Se aparecer um `AbstractMethodError` desses no log, o padrão de mixin é o mesmo.
 
 ## Pré-requisitos
 
-- **JDK 17** (o Gradle pode baixar via toolchain Foojay se necessário)
+- **JDK 17 ou 21** para rodar o Gradle 8.8 (Java 22+ não é suportado; ex.: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew build`). O código compila com toolchain Java 17.
 - Forge MDK / Gradle Wrapper (já incluídos: `./gradlew`)
-- Jars do EMI e do JEI em `libs/` — ver [libs/README.md](libs/README.md)
+- Jars do EMI, do JEI e do emi_accelerator em `libs/` — ver [libs/README.md](libs/README.md)
 
 ## Compilar (produção)
 
 ```bash
-# 1. Coloque os jars em libs/ (nomes em gradle.properties: emi_jar, jei_jar)
+# 1. Coloque os jars em libs/ (nomes em gradle.properties: emi_jar, jei_jar, emi_accelerator_jar)
 # 2. Build
 ./gradlew build
 ```
 
-Artefato: `build/libs/emicorrections-1.0.0.jar`
+Artefato: `build/libs/emicorrections-<mod_version>.jar` (ex.: `emicorrections-1.0.3.jar`)
 
 Copie o jar para a pasta `mods` da instância Forge 1.20.1 (cliente). O mod é
 `displayTest="IGNORE_ALL_VERSION"` — o servidor não precisa tê-lo.
@@ -89,7 +106,7 @@ Copie o jar para a pasta `mods` da instância Forge 1.20.1 (cliente). O mod é
 ```
 
 Versões e nomes dos jars: edite `gradle.properties` (`minecraft_version`, `forge_version`,
-`mod_version`, `emi_jar`, `jei_jar`). Não há variáveis de ambiente sensíveis — este mod não
+`mod_version`, `emi_jar`, `jei_jar`, `emi_accelerator_jar`). Não há variáveis de ambiente sensíveis — este mod não
 usa API keys nem `.env`.
 
 ## Verificar se funcionou
