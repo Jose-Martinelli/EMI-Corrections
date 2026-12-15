@@ -32,14 +32,14 @@ public class EmiCorrectionsMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (!isOptionEnabled(mixinClassName)) {
-            LOGGER.info("Opção desligada na config; pulando {}", mixinClassName);
+            LOGGER.info("Option disabled in config; skipping {}", mixinClassName);
             return false;
         }
         try {
             MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
             return true;
         } catch (Throwable t) {
-            LOGGER.info("Classe {} não encontrada (mod alvo ausente); pulando {}", targetClassName, mixinClassName);
+            LOGGER.info("Class {} not found (target mod missing); skipping {}", targetClassName, mixinClassName);
             return false;
         }
     }
@@ -72,6 +72,6 @@ public class EmiCorrectionsMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        LOGGER.info("Correção aplicada em {}", targetClassName);
+        LOGGER.info("Fix applied to {}", targetClassName);
     }
 }

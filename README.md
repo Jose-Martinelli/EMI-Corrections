@@ -4,15 +4,15 @@
   <img src="icon.png" alt="EMI Corrections" width="160" height="160">
 </p>
 
-Mod **Forge 1.20.1** (somente cliente) que corrige incompatibilidades entre a camada
-**JEMI** do EMI (1.1.24) e a API do **JEI 15.x** (testado com 15.74.0.228).
+A client-side **Forge 1.20.1** mod that fixes incompatibilities between EMI's **JEMI** layer
+(EMI 1.1.24) and the **JEI 15.x** API (tested with 15.74.0.228).
 
-## Visão geral
+## Overview
 
-Mods como o **Chipped 3.0.7** chamam métodos novos do JEI (ex.:
+Mods such as **Chipped 3.0.7** call newer JEI methods (e.g.
 `IRecipeSlotBuilder.setPosition(x, y, w, h, HorizontalAlignment, VerticalAlignment)`).
-O EMI exibe receitas de plugins JEI via JEMI, mas as classes dele não implementam esses
-métodos. Cada receita quebra com:
+EMI displays JEI plugin recipes through JEMI, but its classes don't implement these
+methods. Every such recipe fails with:
 
 ```
 [EMI/]: Exception thrown adding adding JEI recipe
@@ -20,106 +20,106 @@ java.lang.AbstractMethodError: Receiver class dev.emi.emi.jemi.impl.JemiRecipeSl
 does not define or inherit an implementation of ... setPosition(...)
 ```
 
-Este mod adiciona as implementações faltantes via Mixin, sem alterar o EMI em disco.
+This mod adds the missing implementations via Mixin, without modifying the EMI jar on disk.
 
-## Estrutura
+## Project layout
 
 ```
 src/main/java/com/toothifruti/emicorrections/
-├── EmiCorrections.java              # Entrada @Mod (Forge)
-├── EmiCorrectionsMixinPlugin.java   # Aplica mixins só se a classe-alvo existir e a opção estiver ligada
-├── config/ModConfig.java            # Leitura/escrita de config/emicorrections/emicorrections.txt
-├── mixin/jemi/                      # Mixins nas classes JEMI
-├── mixin/accelerator/               # Mixin no emi_accelerator (bake na client thread)
-└── util/Placement.java              # Cálculo de alinhamento (igual ao JEI)
+├── EmiCorrections.java              # @Mod entry point (Forge)
+├── EmiCorrectionsMixinPlugin.java   # Applies a mixin only if its target class exists and its option is enabled
+├── config/ModConfig.java            # Reads/writes config/emicorrections/emicorrections.txt
+├── mixin/jemi/                      # Mixins into JEMI classes
+├── mixin/accelerator/               # Mixin into emi_accelerator (bake on the client thread)
+└── util/Placement.java              # Alignment math (same as JEI)
 
 src/main/resources/
-├── logo.png                         # Ícone do mod (lista de mods do Forge)
-├── emicorrections.mixins.json       # Lista de mixins + plugin
-├── META-INF/mods.toml               # Metadados do mod
+├── logo.png                         # Mod icon (Forge mod list)
+├── emicorrections.mixins.json       # Mixin list + plugin
+├── META-INF/mods.toml               # Mod metadata
 └── pack.mcmeta
 
-icon.png                             # Mesmo ícone (GitHub / README)
-libs/                                # Jars EMI/JEI/accelerator só para compilar (não versionados)
+icon.png                             # Same icon (GitHub / README)
+libs/                                # EMI/JEI/accelerator jars, compile-only (not versioned)
 ```
 
-## Métodos adicionados (Mixin)
+## Added methods (Mixin)
 
-| Classe do EMI | Métodos |
+| EMI class | Methods |
 |---|---|
 | `JemiRecipeSlotBuilder` | `setPosition(6 args)`, `setHoverPadding` (no-op), `setFluidRenderer(..., TilingDirection)` |
 | `JemiPlaceable` | `setPosition(6 args)` |
-| `JemiTextWidget` | `setPosition` (2 e 6 args) → `ITextWidget`, `setTooltip(...)` (no-op) |
+| `JemiTextWidget` | `setPosition` (2 and 6 args) → `ITextWidget`, `setTooltip(...)` (no-op) |
 | `JemiScrollGridWidget` | `setPosition(6 args)`, `setScrollbarVisibility` (no-op), `setSlots` |
 | `JemiScrollBoxWidget` | `setScrollbarVisibility` (no-op) |
-| `JemiUtil` | `getStack(...)` — retorna `EmiStack.EMPTY` se tipo/ingrediente for null (evita NPE do TConstruct etc.) |
-| `EmiSearchDeferrer` (emi_accelerator) | bake do search na client thread (evita C2ME `ThreadLocalRandom` off-thread) |
+| `JemiUtil` | `getStack(...)` — returns `EmiStack.EMPTY` when the type/ingredient is null (prevents NPEs from TConstruct etc.) |
+| `EmiSearchDeferrer` (emi_accelerator) | search bake on the client thread (prevents C2ME's off-thread `ThreadLocalRandom` error) |
 
-Alinhamento: `x = availableX + alignment.getXPos(availableWidth, width)` (mesma conta do JEI).
+Alignment: `x = availableX + alignment.getXPos(availableWidth, width)` (same formula as JEI).
 
-Os métodos de API usam `@Unique`: se uma versão futura do EMI implementar o método, o Mixin
-descarta a nossa versão. O plugin pula mixins cujo alvo não existe (EMI / accelerator ausentes)
-ou cuja opção está `false` na config.
+The API methods use `@Unique`: if a future EMI version implements a method itself, Mixin
+discards our version. The plugin skips mixins whose target doesn't exist (EMI / accelerator
+not installed) or whose option is set to `false` in the config.
 
-## Configuração
+## Configuration
 
-Arquivo (criado na 1ª execução): `config/emicorrections/emicorrections.txt`
+File (created on first launch): `config/emicorrections/emicorrections.txt`
 
-| Chave | Default | Efeito |
+| Key | Default | Effect |
 |---|---|---|
-| `jemi.api` | `true` | Mixins de API JEI 15.x no JEMI |
-| `jemi.null_guard` | `true` | Null-guard em `JemiUtil.getStack` |
-| `accelerator.client_thread_bake` | `true` | Bake do emi_accelerator na client thread |
+| `jemi.api` | `true` | JEI 15.x API mixins in JEMI |
+| `jemi.null_guard` | `true` | Null guard in `JemiUtil.getStack` |
+| `accelerator.client_thread_bake` | `true` | emi_accelerator bake on the client thread |
 
-Reinicie o jogo após alterar. Valores aceitos: `true` / `false` (também `1`/`0`, `yes`/`no`).
+Restart the game after changing it. Accepted values: `true` / `false` (also `1`/`0`, `yes`/`no`).
 
-### Ainda não coberto
+### Not covered yet
 
-`JemiTooltipBuilder`, vários `JemiRecipeExtrasBuilder.add*`,
-`JemiRecipeSlot(Drawable).getTagKey` / ingredientes.
-Se aparecer um `AbstractMethodError` desses no log, o padrão de mixin é o mesmo.
+`JemiTooltipBuilder`, several `JemiRecipeExtrasBuilder.add*` methods,
+`JemiRecipeSlot(Drawable).getTagKey` / ingredients.
+If one of these shows up as an `AbstractMethodError` in the log, the same mixin pattern applies.
 
-## Pré-requisitos
+## Requirements
 
-- **JDK 17 ou 21** para rodar o Gradle 8.8 (Java 22+ não é suportado; ex.: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew build`). O código compila com toolchain Java 17.
-- Forge MDK / Gradle Wrapper (já incluídos: `./gradlew`)
-- Jars do EMI, do JEI e do emi_accelerator em `libs/` — ver [libs/README.md](libs/README.md)
+- **JDK 17 or 21** to run Gradle 8.8 (Java 22+ is not supported; e.g. `JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew build`). The code compiles with a Java 17 toolchain.
+- Forge MDK / Gradle Wrapper (already included: `./gradlew`)
+- EMI, JEI and emi_accelerator jars in `libs/` — see [libs/README.md](libs/README.md)
 
-## Compilar (produção)
+## Building (release)
 
 ```bash
-# 1. Coloque os jars em libs/ (nomes em gradle.properties: emi_jar, jei_jar, emi_accelerator_jar)
+# 1. Put the jars in libs/ (names in gradle.properties: emi_jar, jei_jar, emi_accelerator_jar)
 # 2. Build
 ./gradlew build
 ```
 
-Artefato: `build/libs/emicorrections-<mod_version>.jar` (ex.: `emicorrections-1.0.3.jar`)
+Output: `build/libs/emicorrections-<mod_version>.jar` (e.g. `emicorrections-1.0.3.jar`)
 
-Copie o jar para a pasta `mods` da instância Forge 1.20.1 (cliente). O mod é
-`displayTest="IGNORE_ALL_VERSION"` — o servidor não precisa tê-lo.
+Copy the jar into the `mods` folder of a Forge 1.20.1 instance (client). The mod uses
+`displayTest="IGNORE_ALL_VERSION"` — the server doesn't need it.
 
-## Desenvolvimento
+## Development
 
 ```bash
-./gradlew runClient   # cliente com mixins carregados
+./gradlew runClient   # client with mixins loaded
 ./gradlew clean build
 ```
 
-Versões e nomes dos jars: edite `gradle.properties` (`minecraft_version`, `forge_version`,
-`mod_version`, `emi_jar`, `jei_jar`, `emi_accelerator_jar`). Não há variáveis de ambiente sensíveis — este mod não
-usa API keys nem `.env`.
+Versions and jar names: edit `gradle.properties` (`minecraft_version`, `forge_version`,
+`mod_version`, `emi_jar`, `jei_jar`, `emi_accelerator_jar`). There are no sensitive environment
+variables — this mod uses no API keys or `.env`.
 
-## Verificar se funcionou
+## Checking that it works
 
-No `latest.log` da instância, procure:
+In the instance's `latest.log`, look for:
 
 ```
-[EMI Corrections/]: Correção aplicada em dev.emi.emi.jemi.impl.JemiRecipeSlotBuilder
+[EMI Corrections/]: Fix applied to dev.emi.emi.jemi.impl.JemiRecipeSlotBuilder
 ```
 
-e confira se as linhas `Exception thrown adding adding JEI recipe` sumiram.
+and check that the `Exception thrown adding adding JEI recipe` lines are gone.
 
-## Licença
+## License
 
-Este projeto está sob a **[GNU Lesser General Public License v3.0](LICENSE.txt)** (`LGPL-3.0`).
-O valor aparece em `gradle.properties` (`mod_license`) e no `mods.toml` do jar.
+This project is licensed under the **[GNU Lesser General Public License v3.0](LICENSE.txt)** (`LGPL-3.0`).
+The value is set in `gradle.properties` (`mod_license`) and appears in the jar's `mods.toml`.

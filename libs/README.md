@@ -1,14 +1,14 @@
-# Dependências de compilação
+# Compile dependencies
 
-Coloque aqui os jars do EMI e do JEI usados só em `compileOnly`.
-Eles **não** entram no jar do mod e **não** devem ser commitados (ver `.gitignore`).
+Put the EMI and JEI jars used only as `compileOnly` here.
+They are **not** bundled into the mod jar and must **not** be committed (see `.gitignore`).
 
-Nomes esperados (definidos em `gradle.properties`):
+Expected file names (set in `gradle.properties`):
 
-| Arquivo | Origem típica |
+| File | Usual source |
 |---|---|
-| `emi-1.1.24+1.20.1+forge.jar` | pasta `mods` da instância Forge 1.20.1 |
-| `jei-1.20.1-forge-15.74.0.228.jar` | pasta `mods` da instância Forge 1.20.1 |
-| `emi_accelerator-1.0.1.jar` | pasta `mods` (opcional; só se for compilar o mixin do accelerator) |
+| `emi-1.1.24+1.20.1+forge.jar` | `mods` folder of a Forge 1.20.1 instance |
+| `jei-1.20.1-forge-15.74.0.228.jar` | `mods` folder of a Forge 1.20.1 instance |
+| `emi_accelerator-1.0.1.jar` | `mods` folder (optional; only needed to compile the accelerator mixin) |
 
-Se os nomes dos jars forem outros, atualize `emi_jar`, `jei_jar` e `emi_accelerator_jar` em `gradle.properties`.
+If your jars have different names, update `emi_jar`, `jei_jar` and `emi_accelerator_jar` in `gradle.properties`.

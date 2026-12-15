@@ -1,31 +1,31 @@
-# CurseForge — dados para o upload
+# CurseForge — upload details
 
-## Projeto
+## Project
 
-- **Nome:** EMI Corrections
-- **Resumo (até 250 caracteres):** Client-side fixes for EMI's JEMI layer with JEI 15.x (missing API methods, null ingredients) and for emi_accelerator + C2ME crashes.
-- **Categorias sugeridas:** API and Library / Utility & QoL
-- **Licença:** GNU LGPL 3.0
-- **Ícone:** `icon.png` (512×512)
+- **Name:** EMI Corrections
+- **Summary (max 250 characters):** Client-side fixes for EMI's JEMI layer with JEI 15.x (missing API methods, null ingredients) and for emi_accelerator + C2ME crashes.
+- **Suggested categories:** API and Library / Utility & QoL
+- **License:** GNU LGPL 3.0
+- **Icon:** `icon.png` (512×512)
 
-## Arquivo
+## File
 
-- **Jar:** `build/libs/emicorrections-1.0.3.jar` (gere com `./gradlew build` usando JDK 17 ou 21)
+- **Jar:** `build/libs/emicorrections-1.0.3.jar` (build with `./gradlew build` using JDK 17 or 21)
 - **Game version:** Minecraft 1.20.1
-- **Mod loader:** Forge (o NeoForge 1.20.1 também carrega mods Forge 47.x — marque só se testar)
+- **Mod loader:** Forge (NeoForge 1.20.1 also loads Forge 47.x mods — only tick it if tested)
 - **Environment:** Client
 - **Release type:** Release
-- **Changelog:** seção 1.0.3 de `CHANGELOG.md`
+- **Changelog:** the 1.0.3 section of `CHANGELOG.md`
 
-### Relações
+### Relations
 
-| Projeto | Tipo |
+| Project | Type |
 |---|---|
 | EMI | Optional dependency |
 | Just Enough Items (JEI) | Optional dependency |
 | EMI Accelerator | Optional dependency |
 
-## Descrição (cole no editor do CurseForge)
+## Description (paste into the CurseForge editor)
 
 **EMI Corrections** is a small client-side Forge 1.20.1 mod that patches compatibility
 problems between **EMI** (its JEMI layer, which shows JEI plugin recipes) and newer

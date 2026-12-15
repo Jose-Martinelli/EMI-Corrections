@@ -63,9 +63,9 @@ public final class ModConfig {
                 save();
             }
             loaded = true;
-            LOGGER.info("Config carregada de {}", CONFIG_FILE.toAbsolutePath());
+            LOGGER.info("Config loaded from {}", CONFIG_FILE.toAbsolutePath());
         } catch (Exception e) {
-            LOGGER.error("Falha ao carregar config de {}; usando defaults", CONFIG_FILE.toAbsolutePath(), e);
+            LOGGER.error("Failed to load config from {}; using defaults", CONFIG_FILE.toAbsolutePath(), e);
             VALUES.clear();
             VALUES.putAll(DEFAULTS);
             loaded = true;
@@ -117,23 +117,23 @@ public final class ModConfig {
 
     private static void save() throws IOException {
         try (BufferedWriter writer = Files.newBufferedWriter(CONFIG_FILE, StandardCharsets.UTF_8)) {
-            writer.write("# EMI Corrections — opções (true/false). Reinicie o jogo após alterar.");
+            writer.write("# EMI Corrections — options (true/false). Restart the game after changing.");
             writer.newLine();
             writer.write("#");
             writer.newLine();
-            writer.write("# jemi.api — métodos faltantes do JEI 15.x no JEMI (setPosition, widgets, etc.)");
+            writer.write("# jemi.api — missing JEI 15.x methods in JEMI (setPosition, widgets, etc.)");
             writer.newLine();
             writer.write(KEY_JEMI_API + "=" + VALUES.getOrDefault(KEY_JEMI_API, DEFAULTS.get(KEY_JEMI_API)));
             writer.newLine();
             writer.write("#");
             writer.newLine();
-            writer.write("# jemi.null_guard — evita NPE em JemiUtil.getStack com ingredientes nulos");
+            writer.write("# jemi.null_guard — prevents NPEs in JemiUtil.getStack with null ingredients");
             writer.newLine();
             writer.write(KEY_JEMI_NULL_GUARD + "=" + VALUES.getOrDefault(KEY_JEMI_NULL_GUARD, DEFAULTS.get(KEY_JEMI_NULL_GUARD)));
             writer.newLine();
             writer.write("#");
             writer.newLine();
-            writer.write("# accelerator.client_thread_bake — bake do emi_accelerator na client thread (C2ME)");
+            writer.write("# accelerator.client_thread_bake — runs the emi_accelerator bake on the client thread (C2ME)");
             writer.newLine();
             writer.write(KEY_ACCELERATOR_CLIENT_THREAD_BAKE + "="
                     + VALUES.getOrDefault(KEY_ACCELERATOR_CLIENT_THREAD_BAKE, DEFAULTS.get(KEY_ACCELERATOR_CLIENT_THREAD_BAKE)));
